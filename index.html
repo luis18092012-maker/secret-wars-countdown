@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080910">
+<title>Operação Secret Wars — Contagem Regressiva</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    overflow-x: hidden; color: #f5f3f7; font-family: Arial, Helvetica, sans-serif;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(107, 18, 43, .34), transparent 42%),
+      radial-gradient(ellipse at 12% 15%, rgba(34, 53, 105, .26), transparent 35%),
+      radial-gradient(ellipse at 88% 78%, rgba(114, 30, 24, .24), transparent 36%),
+      #080910;
+  }
+  body::before {
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.55;
+    background-image:
+      radial-gradient(1px 1px at 8% 18%, #fff 98%, transparent),
+      radial-gradient(1px 1px at 23% 72%, #fff 98%, transparent),
+      radial-gradient(2px 2px at 42% 14%, #f7c8c8 98%, transparent),
+      radial-gradient(1px 1px at 61% 63%, #fff 98%, transparent),
+      radial-gradient(1px 1px at 78% 28%, #fff 98%, transparent),
+      radial-gradient(2px 2px at 91% 82%, #f3d6d6 98%, transparent),
+      radial-gradient(1px 1px at 34% 45%, #fff 98%, transparent),
+      radial-gradient(1px 1px at 70% 91%, #fff 98%, transparent);
+    background-size: 390px 310px;
+  }
+  .shell {
+    position:relative; width:min(920px, calc(100% - 32px)); margin:34px auto;
+    padding: clamp(24px, 5vw, 58px); text-align:center; overflow:hidden;
+    border:1px solid rgba(211, 74, 89, .48); border-radius:24px;
+    background:linear-gradient(145deg, rgba(18,18,29,.92), rgba(8,9,16,.94));
+    box-shadow: 0 0 70px rgba(156, 24, 48, .16), inset 0 0 55px rgba(68, 28, 52, .12);
+  }
+  .shell::before, .shell::after {
+    content:""; position:absolute; width:360px; height:2px;
+    background:linear-gradient(90deg, transparent, #d83b50, transparent);
+    transform:rotate(-28deg); opacity:.6;
+  }
+  .shell::before { top:14%; left:-120px; }
+  .shell::after { bottom:13%; right:-120px; transform:rotate(152deg); }
+  .eyebrow { color:#d9a7ad; letter-spacing:.34em; font-size:.72rem; font-weight:700; }
+  h1 { margin:15px 0 5px; font-size:clamp(2.3rem, 7vw, 5.5rem); line-height:.95;
+       letter-spacing:.06em; text-transform:uppercase; text-shadow:0 0 28px rgba(221,50,75,.32); }
+  .subtitle { color:#e45b69; letter-spacing:.22em; font-size:clamp(.72rem, 2vw, .95rem); font-weight:700; }
+  .divider { width:110px; height:2px; margin:26px auto; background:linear-gradient(90deg, transparent, #b92e45, transparent); }
+  .countdown { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(8px,2vw,18px); margin:34px 0 22px; }
+  .unit { padding:clamp(12px,3vw,22px) 6px; border:1px solid rgba(220,91,107,.28);
+          border-radius:14px; background:rgba(255,255,255,.035); }
+  .number { display:block; font-variant-numeric:tabular-nums; font-size:clamp(2rem,7vw,4.6rem);
+            font-weight:800; line-height:1.05; color:#fff; text-shadow:0 0 22px rgba(215,57,78,.35); }
+  .label { display:block; margin-top:9px; color:#b9b5c0; letter-spacing:.18em; font-size:.65rem; }
+  .motto { margin:28px 0 8px; font-size:clamp(1.05rem,3vw,1.45rem); letter-spacing:.12em; font-weight:800; }
+  .motto span { color:#e14b60; }
+  .date { color:#a7a3af; font-size:.85rem; letter-spacing:.08em; }
+  .footer { margin-top:30px; color:#6f6b78; font-size:.68rem; letter-spacing:.16em; }
+  @media(max-width:520px) {
+    .countdown { grid-template-columns:repeat(2,1fr); }
+    .shell { border-radius:18px; }
+    .eyebrow { letter-spacing:.2em; }
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="eyebrow">MARVEL MULTIVERSE · OPERAÇÃO 2027</div>
+  <h1>Secret Wars</h1>
+  <div class="subtitle">COLAPSO MULTIVERSAL</div>
+  <div class="divider"></div>
+  <div class="countdown" aria-live="polite">
+    <div class="unit"><span class="number" id="days">000</span><span class="label">DIAS</span></div>
+    <div class="unit"><span class="number" id="hours">00</span><span class="label">HORAS</span></div>
+    <div class="unit"><span class="number" id="minutes">00</span><span class="label">MINUTOS</span></div>
+    <div class="unit"><span class="number" id="seconds">00</span><span class="label">SEGUNDOS</span></div>
+  </div>
+  <div class="motto">UMA EQUIPE. <span>UM DESTINO.</span></div>
+  <div class="date">16 DE DEZEMBRO DE 2027</div>
+  <div class="footer">O REENCONTRO ESTÁ CHEGANDO</div>
+</main>
+<script>
+  // Data-alvo local: 16/12/2027 às 00:00.
+  const target = new Date(2027, 11, 16, 0, 0, 0).getTime();
+  const pad = n => String(n).padStart(2, "0");
+  function updateCountdown() {
+    let diff = Math.max(0, target - Date.now());
+    const days = Math.floor(diff / 86400000); diff %= 86400000;
+    const hours = Math.floor(diff / 3600000); diff %= 3600000;
+    const minutes = Math.floor(diff / 60000); diff %= 60000;
+    const seconds = Math.floor(diff / 1000);
+    document.getElementById("days").textContent = String(days).padStart(3, "0");
+    document.getElementById("hours").textContent = pad(hours);
+    document.getElementById("minutes").textContent = pad(minutes);
+    document.getElementById("seconds").textContent = pad(seconds);
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>
