@@ -105,20 +105,39 @@
       radial-gradient(circle at 32% 28%, #a9edff 0, #4eb4e5 27%, #2676b9 56%, #124271 78%, #06172e 100%);
     box-shadow:inset -10px -8px 16px rgba(0,0,0,.48), 0 0 20px rgba(116,204,255,.85);
   }
+  .planet-cracks {
+    position:absolute; inset:7%; border-radius:50%; opacity:0;
+    background:
+      linear-gradient(128deg, transparent 0 35%, #fff2a1 36% 38%, #ff4d16 39% 42%, transparent 43%),
+      linear-gradient(35deg, transparent 0 43%, #ffd45b 44% 46%, #ef3213 47% 50%, transparent 51%),
+      linear-gradient(95deg, transparent 0 57%, #ffb32f 58% 60%, #ed2c0d 61% 63%, transparent 64%),
+      radial-gradient(ellipse at 50% 50%, rgba(255,90,17,.75), transparent 68%);
+    filter:drop-shadow(0 0 6px #ff5a14) drop-shadow(0 0 12px rgba(255,188,57,.9));
+    clip-path:circle(50%);
+  }
+  .hour-collision.playing .planet-cracks { animation:lava-cracks 760ms ease-out 430ms both; }
+  .hour-collision.preview.playing .planet-cracks { animation-delay:1.4s; animation-duration:1.35s; }
+  @keyframes lava-cracks {
+    0% { opacity:0; transform:scale(.7); }
+    35% { opacity:1; transform:scale(1.08); }
+    100% { opacity:.95; transform:scale(1); }
+  }
   .collision-planet.left { animation:planet-left-impact 1.2s cubic-bezier(.2,.7,.25,1) both; }
   .collision-planet.right { animation:planet-right-impact 1.2s cubic-bezier(.2,.7,.25,1) both; }
   @keyframes planet-left-impact {
     0% { transform:translate(calc(-50% - 48vw), -50%) scale(.55); opacity:0; }
     12% { opacity:1; }
-    46% { transform:translate(-50%, -50%) scale(1); opacity:1; }
-    56% { transform:translate(calc(-50% - 8px), -50%) scale(1.08); opacity:1; }
+    44% { transform:translate(-50%, -50%) scale(1); opacity:1; }
+    52% { transform:translate(calc(-50% - 5px), -50%) scaleX(.72) scaleY(1.18); opacity:1; }
+    60% { transform:translate(calc(-50% - 8px), -50%) scaleX(.58) scaleY(.88); opacity:1; }
     100% { transform:translate(calc(-50% - 130px), calc(-50% - 55px)) rotate(-150deg) scale(.18); opacity:0; }
   }
   @keyframes planet-right-impact {
     0% { transform:translate(calc(-50% + 48vw), -50%) scale(.55); opacity:0; }
     12% { opacity:1; }
-    46% { transform:translate(-50%, -50%) scale(1); opacity:1; }
-    56% { transform:translate(calc(-50% + 8px), -50%) scale(1.08); opacity:1; }
+    44% { transform:translate(-50%, -50%) scale(1); opacity:1; }
+    52% { transform:translate(calc(-50% + 5px), -50%) scaleX(.72) scaleY(1.18); opacity:1; }
+    60% { transform:translate(calc(-50% + 8px), -50%) scaleX(.58) scaleY(.88); opacity:1; }
     100% { transform:translate(calc(-50% + 130px), calc(-50% - 55px)) rotate(150deg) scale(.18); opacity:0; }
   }
   .collision-flash {
@@ -217,8 +236,8 @@
   <span class="snowflake">❄</span><span class="snowflake">❄</span>
 </div>
 <div class="hour-collision" id="hourCollision" aria-hidden="true">
-  <span class="collision-planet left"></span>
-  <span class="collision-planet right"></span>
+  <span class="collision-planet left"><span class="planet-cracks"></span></span>
+  <span class="collision-planet right"><span class="planet-cracks"></span></span>
   <span class="collision-flash"></span>
   <span class="collision-debris"></span><span class="collision-debris"></span>
   <span class="collision-debris"></span><span class="collision-debris"></span>
