@@ -85,6 +85,11 @@
   }
   .music-button:hover, .share-button:hover { background:rgba(95,22,27,.82); }
   .music-button:disabled, .share-button:disabled { cursor:wait; opacity:.7; }
+  .share-button.share-pulse { animation:share-pulse 480ms ease-out; }
+  @keyframes share-pulse {
+    45% { transform:scale(1.08); box-shadow:0 0 24px rgba(255,67,64,.75); }
+    100% { transform:scale(1); box-shadow:0 0 0 rgba(255,67,64,0); }
+  }
   .music-status { color:#b9b5c0; font-size:.72rem; letter-spacing:.04em; }
   .volume-control { display:flex; align-items:center; gap:10px; color:#b9b5c0; font-size:.72rem; }
   .volume-control input { width:min(180px, 48vw); accent-color:#ffd56a; cursor:pointer; }
@@ -292,7 +297,13 @@
       gainNode.gain.setTargetAtTime(volume, audioContext.currentTime, 0.02);
     }
   });
-  shareButton.addEventListener("click", sharePage);
+  shareButton.addEventListener("click", () => {
+    shareButton.classList.remove("share-pulse");
+    void shareButton.offsetWidth;
+    shareButton.classList.add("share-pulse");
+    void sharePage();
+  });
+  shareButton.addEventListener("animationend", () => shareButton.classList.remove("share-pulse"));
   musicButton.addEventListener("click", toggleMusic);
   updateCountdown();
   function scheduleCountdownTick() {
