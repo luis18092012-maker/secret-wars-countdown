@@ -98,7 +98,7 @@
   <div class="date">16 DE DEZEMBRO DE 2027</div>
   <div class="music-control">
     <button class="music-button" id="musicToggle" type="button" aria-pressed="false">Ativar música</button>
-    <span class="music-status" id="musicStatus" role="status">A música começa sincronizada com a próxima troca dos números.</span>
+    <span class="music-status" id="musicStatus" role="status">Tentando iniciar a música automaticamente...</span>
   </div>
   <div class="footer">O REENCONTRO ESTÁ CHEGANDO</div>
 </main>
@@ -139,12 +139,18 @@
     musicLoading = true;
     musicButton.disabled = true;
     musicStatus.textContent = "Carregando música...";
+    let resumeTimeout;
 
     try {
       const AudioContextType = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextType) throw new Error("Este navegador não oferece suporte a áudio.");
       audioContext ||= new AudioContextType();
-      await audioContext.resume();
+      await Promise.race([
+        audioContext.resume(),
+        new Promise((_, reject) => {
+          resumeTimeout = setTimeout(() => reject(new Error("AUTOPLAY_BLOCKED")), 1500);
+        })
+      ]);
 
       if (!musicBuffer) {
         const response = await fetch("doomsday-clock.mp3");
@@ -165,8 +171,11 @@
       musicStatus.textContent = "Música sincronizada com a troca de cada segundo.";
       musicStartTimeout = setTimeout(() => updateCountdown(), delay);
     } catch (error) {
-      musicStatus.textContent = error.message || "Não foi possível iniciar a música.";
+      musicStatus.textContent = error.message === "AUTOPLAY_BLOCKED" || error.name === "NotAllowedError"
+        ? "O navegador bloqueou o áudio automático. Toque em Ativar música."
+        : error.message || "Não foi possível iniciar a música.";
     } finally {
+      clearTimeout(resumeTimeout);
       musicLoading = false;
       musicButton.disabled = false;
     }
@@ -199,6 +208,7 @@
     }, 1000 - (Date.now() % 1000));
   }
   scheduleCountdownTick();
+  toggleMusic();
 </script>
 </body>
 </html>
