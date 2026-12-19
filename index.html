@@ -62,6 +62,19 @@
   .motto span { color:#e14b60; }
   .date { color:#a7a3af; font-size:.85rem; letter-spacing:.08em; }
   .footer { margin-top:30px; color:#6f6b78; font-size:.68rem; letter-spacing:.16em; }
+  .music-control { display:grid; justify-items:center; gap:9px; margin-top:24px; }
+  .music-button {
+    padding:0 20px; min-height:42px; border:1px solid rgba(255,213,106,.55);
+    border-radius:999px; background:rgba(30,13,16,.82); color:#ffd56a;
+    font:inherit; font-size:.8rem; font-weight:700; letter-spacing:.08em; cursor:pointer;
+  }
+  .music-button:hover { background:rgba(95,22,27,.82); }
+  .music-button:disabled { cursor:wait; opacity:.7; }
+  .music-status { color:#b9b5c0; font-size:.72rem; letter-spacing:.04em; }
+  .number.tick { animation:number-tick 220ms ease-out; }
+  @keyframes number-tick {
+    50% { transform:scale(1.08); text-shadow:0 0 12px #ffd56a, 0 0 34px rgba(255,45,48,.95); }
+  }
   @media(max-width:520px) {
     .countdown { grid-template-columns:repeat(2,1fr); }
     .shell { border-radius:18px; }
@@ -83,25 +96,109 @@
   </div>
   <div class="motto">UMA EQUIPE. <span>UM DESTINO.</span></div>
   <div class="date">16 DE DEZEMBRO DE 2027</div>
+  <div class="music-control">
+    <button class="music-button" id="musicToggle" type="button" aria-pressed="false">Ativar música</button>
+    <span class="music-status" id="musicStatus" role="status">A música começa sincronizada com a próxima troca dos números.</span>
+  </div>
   <div class="footer">O REENCONTRO ESTÁ CHEGANDO</div>
 </main>
 <script>
   // Data-alvo local: 16/12/2027 às 00:00.
   const target = new Date(2027, 11, 16, 0, 0, 0).getTime();
   const pad = n => String(n).padStart(2, "0");
+  const musicButton = document.getElementById("musicToggle");
+  const musicStatus = document.getElementById("musicStatus");
+  const numberElements = ["days", "hours", "minutes", "seconds"]
+    .map(id => document.getElementById(id));
+  let audioContext;
+  let musicBuffer;
+  let musicSource;
+  let musicLoading = false;
+  let musicStartTimeout;
+
+  function stopMusic(message = "Música pausada.") {
+    clearTimeout(musicStartTimeout);
+    if (musicSource) {
+      musicSource.onended = null;
+      musicSource.stop();
+      musicSource.disconnect();
+      musicSource = null;
+    }
+    musicButton.textContent = "Ativar música";
+    musicButton.setAttribute("aria-pressed", "false");
+    musicStatus.textContent = message;
+  }
+
+  async function toggleMusic() {
+    if (musicSource) {
+      stopMusic();
+      return;
+    }
+    if (musicLoading) return;
+
+    musicLoading = true;
+    musicButton.disabled = true;
+    musicStatus.textContent = "Carregando música...";
+
+    try {
+      const AudioContextType = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextType) throw new Error("Este navegador não oferece suporte a áudio.");
+      audioContext ||= new AudioContextType();
+      await audioContext.resume();
+
+      if (!musicBuffer) {
+        const response = await fetch("doomsday-clock.mp3");
+        if (!response.ok) throw new Error(`Não foi possível carregar a música (${response.status}).`);
+        musicBuffer = await audioContext.decodeAudioData(await response.arrayBuffer());
+      }
+
+      const source = audioContext.createBufferSource();
+      source.buffer = musicBuffer;
+      source.loop = true;
+      source.connect(audioContext.destination);
+
+      const delay = 1000 - (Date.now() % 1000);
+      source.start(audioContext.currentTime + delay / 1000);
+      musicSource = source;
+      musicButton.textContent = "Pausar música";
+      musicButton.setAttribute("aria-pressed", "true");
+      musicStatus.textContent = "Música sincronizada com a troca de cada segundo.";
+      musicStartTimeout = setTimeout(() => updateCountdown(), delay);
+    } catch (error) {
+      musicStatus.textContent = error.message || "Não foi possível iniciar a música.";
+    } finally {
+      musicLoading = false;
+      musicButton.disabled = false;
+    }
+  }
+
   function updateCountdown() {
     let diff = Math.max(0, target - Date.now());
     const days = Math.floor(diff / 86400000); diff %= 86400000;
     const hours = Math.floor(diff / 3600000); diff %= 3600000;
     const minutes = Math.floor(diff / 60000); diff %= 60000;
     const seconds = Math.floor(diff / 1000);
-    document.getElementById("days").textContent = String(days).padStart(3, "0");
-    document.getElementById("hours").textContent = pad(hours);
-    document.getElementById("minutes").textContent = pad(minutes);
-    document.getElementById("seconds").textContent = pad(seconds);
+    const values = [String(days).padStart(3, "0"), pad(hours), pad(minutes), pad(seconds)];
+    numberElements.forEach((element, index) => {
+      if (element.textContent !== values[index]) {
+        element.textContent = values[index];
+        element.classList.remove("tick");
+        void element.offsetWidth;
+        element.classList.add("tick");
+      }
+    });
+    if (target <= Date.now() && musicSource) stopMusic("A contagem terminou.");
   }
+
+  musicButton.addEventListener("click", toggleMusic);
   updateCountdown();
-  setInterval(updateCountdown, 1000);
+  function scheduleCountdownTick() {
+    setTimeout(() => {
+      updateCountdown();
+      scheduleCountdownTick();
+    }, 1000 - (Date.now() % 1000));
+  }
+  scheduleCountdownTick();
 </script>
 </body>
 </html>
