@@ -10,14 +10,14 @@
 <meta property="og:title" content="Operação Secret Wars — Contagem Regressiva">
 <meta property="og:description" content="Acompanhe a contagem regressiva para o colapso multiversal.">
 <meta property="og:url" content="https://luis18092012-maker.github.io/secret-wars-countdown/">
-<meta property="og:image" content="https://luis18092012-maker.github.io/secret-wars-countdown/background.png">
-<meta property="og:image:width" content="1672">
-<meta property="og:image:height" content="941">
-<meta property="og:image:alt" content="Espaço cósmico em tons vermelhos e dourados">
+<meta property="og:image" content="https://luis18092012-maker.github.io/secret-wars-countdown/background-doom.jpg">
+<meta property="og:image:width" content="730">
+<meta property="og:image:height" content="960">
+<meta property="og:image:alt" content="Figura encapuzada com armadura em meio à névoa">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Operação Secret Wars — Contagem Regressiva">
 <meta name="twitter:description" content="Acompanhe a contagem regressiva para o colapso multiversal.">
-<meta name="twitter:image" content="https://luis18092012-maker.github.io/secret-wars-countdown/background.png">
+<meta name="twitter:image" content="https://luis18092012-maker.github.io/secret-wars-countdown/background-doom.jpg">
 <title>Operação Secret Wars — Contagem Regressiva</title>
 <style>
   :root { color-scheme: dark; }
@@ -25,83 +25,64 @@
   body {
     margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
     padding: max(16px, env(safe-area-inset-top)) 0 max(16px, env(safe-area-inset-bottom));
-    overflow-x: hidden; color: #f5f3f7; font-family: Arial, Helvetica, sans-serif;
-    background:
-      linear-gradient(rgba(5, 4, 10, .38), rgba(5, 4, 10, .62)),
-      url("background.png") center / cover fixed no-repeat,
-      #080910;
-  }
-  body::before {
-    content:""; position:fixed; inset:0; pointer-events:none; opacity:.55;
-    background-image:
-      radial-gradient(1px 1px at 8% 18%, #fff 98%, transparent),
-      radial-gradient(1px 1px at 23% 72%, #fff 98%, transparent),
-      radial-gradient(2px 2px at 42% 14%, #f7c8c8 98%, transparent),
-      radial-gradient(1px 1px at 61% 63%, #fff 98%, transparent),
-      radial-gradient(1px 1px at 78% 28%, #fff 98%, transparent),
-      radial-gradient(2px 2px at 91% 82%, #f3d6d6 98%, transparent),
-      radial-gradient(1px 1px at 34% 45%, #fff 98%, transparent),
-      radial-gradient(1px 1px at 70% 91%, #fff 98%, transparent);
-    background-size: 390px 310px;
+    overflow-x: hidden; color:#fff; font-family:Arial, Helvetica, sans-serif;
+    background:url("background-doom.jpg") center / cover fixed no-repeat, #080910;
   }
   .shell {
     position:relative; width:min(920px, calc(100% - 32px)); margin:34px auto;
     padding: clamp(24px, 5vw, 58px); text-align:center; overflow:hidden;
-    border:1px solid rgba(211, 74, 89, .48); border-radius:24px;
-    background:linear-gradient(145deg, rgba(18,18,29,.92), rgba(8,9,16,.94));
-    box-shadow: 0 0 70px rgba(156, 24, 48, .16), inset 0 0 55px rgba(68, 28, 52, .12);
+    border:1px solid rgba(255,255,255,.62); border-radius:24px;
+    background:rgba(5,7,10,.22); backdrop-filter:blur(2px);
+    box-shadow:0 12px 48px rgba(0,0,0,.22), inset 0 0 40px rgba(255,255,255,.035);
   }
   .shell::before, .shell::after {
     content:""; position:absolute; width:360px; height:2px;
-    background:linear-gradient(90deg, transparent, #d83b50, transparent);
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.82), transparent);
     transform:rotate(-28deg); opacity:.6;
   }
   .shell::before { top:14%; left:-120px; }
   .shell::after { bottom:13%; right:-120px; transform:rotate(152deg); }
-  .eyebrow { color:#d9a7ad; letter-spacing:.34em; font-size:.72rem; font-weight:700; }
+  .eyebrow { color:#fff; letter-spacing:.34em; font-size:.72rem; font-weight:700; text-shadow:0 1px 8px #000; }
   h1 { margin:15px 0 5px; font-size:clamp(2.3rem, 7vw, 5.5rem); line-height:.95;
-       letter-spacing:.06em; text-transform:uppercase; text-shadow:0 0 28px rgba(221,50,75,.32); }
-  .subtitle { color:#e45b69; letter-spacing:.22em; font-size:clamp(.72rem, 2vw, .95rem); font-weight:700; }
-  .divider { width:110px; height:2px; margin:26px auto; background:linear-gradient(90deg, transparent, #b92e45, transparent); }
+       letter-spacing:.06em; text-transform:uppercase; color:#fff; text-shadow:0 1px 8px #000, 0 0 24px rgba(255,255,255,.3); }
+  .subtitle { color:#fff; letter-spacing:.22em; font-size:clamp(.72rem, 2vw, .95rem); font-weight:700; text-shadow:0 1px 8px #000; }
+  .divider { width:110px; height:2px; margin:26px auto; background:linear-gradient(90deg, transparent, #fff, transparent); }
   .countdown { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(8px,2vw,18px); margin:34px 0 22px; }
-  .unit { padding:clamp(12px,3vw,22px) 6px; border:1px solid rgba(220,91,107,.28);
-          border-radius:14px; background:rgba(255,255,255,.035); }
+  .unit { padding:clamp(12px,3vw,22px) 6px; border:1px solid rgba(255,255,255,.38);
+          border-radius:14px; background:rgba(0,0,0,.12); }
   .number { display:block; font-variant-numeric:tabular-nums; font-size:clamp(2rem,7vw,4.6rem);
-            font-weight:800; line-height:1.05; color:#ffd56a;
-            text-shadow:
-              0 0 8px rgba(255, 188, 70, .95),
-              0 0 18px rgba(255, 82, 55, .75),
-              0 0 38px rgba(220, 20, 42, .58); }
-  .label { display:block; margin-top:9px; color:#b9b5c0; letter-spacing:.18em; font-size:.65rem; }
+            font-weight:800; line-height:1.05; color:#fff;
+            text-shadow:0 1px 8px rgba(0,0,0,.9), 0 0 22px rgba(255,255,255,.62); }
+  .label { display:block; margin-top:9px; color:#fff; letter-spacing:.18em; font-size:.65rem; text-shadow:0 1px 6px #000; }
   .motto { margin:28px 0 8px; font-size:clamp(1.05rem,3vw,1.45rem); letter-spacing:.12em; font-weight:800; }
-  .motto span { color:#e14b60; }
-  .date { color:#a7a3af; font-size:.85rem; letter-spacing:.08em; }
-  .footer { margin-top:30px; color:#6f6b78; font-size:.68rem; letter-spacing:.16em; }
+  .motto span { color:#fff; }
+  .date { color:#fff; font-size:.85rem; letter-spacing:.08em; text-shadow:0 1px 7px #000; }
+  .footer { margin-top:30px; color:#fff; font-size:.68rem; letter-spacing:.16em; text-shadow:0 1px 7px #000; }
   .music-control { display:grid; justify-items:center; gap:9px; margin-top:24px; }
   .music-button, .share-button {
-    padding:0 20px; min-height:42px; border:1px solid rgba(255,213,106,.55);
-    border-radius:999px; background:rgba(30,13,16,.82); color:#ffd56a;
+    padding:0 20px; min-height:42px; border:1px solid rgba(255,255,255,.78);
+    border-radius:999px; background:rgba(0,0,0,.36); color:#fff;
     font:inherit; font-size:.8rem; font-weight:700; letter-spacing:.08em; cursor:pointer;
   }
-  .music-button:hover, .share-button:hover { background:rgba(95,22,27,.82); }
+  .music-button:hover, .share-button:hover { background:rgba(0,0,0,.58); }
   .music-button:disabled, .share-button:disabled { cursor:wait; opacity:.7; }
   .share-button.share-pulse { animation:share-pulse 480ms ease-out; }
   @keyframes share-pulse {
-    45% { transform:scale(1.08); box-shadow:0 0 24px rgba(255,67,64,.75); }
-    100% { transform:scale(1); box-shadow:0 0 0 rgba(255,67,64,0); }
+    45% { transform:scale(1.08); box-shadow:0 0 24px rgba(255,255,255,.75); }
+    100% { transform:scale(1); box-shadow:0 0 0 rgba(255,255,255,0); }
   }
-  .music-status { color:#b9b5c0; font-size:.72rem; letter-spacing:.04em; }
-  .volume-control { display:flex; align-items:center; gap:10px; color:#b9b5c0; font-size:.72rem; }
-  .volume-control input { width:min(180px, 48vw); accent-color:#ffd56a; cursor:pointer; }
+  .music-status { color:#fff; font-size:.72rem; letter-spacing:.04em; text-shadow:0 1px 6px #000; }
+  .volume-control { display:flex; align-items:center; gap:10px; color:#fff; font-size:.72rem; text-shadow:0 1px 6px #000; }
+  .volume-control input { width:min(180px, 48vw); accent-color:#fff; cursor:pointer; }
   .volume-value { min-width:34px; text-align:right; font-variant-numeric:tabular-nums; }
   .share-control { display:grid; justify-items:center; gap:8px; margin-top:16px; }
-  .share-status { min-height:1em; color:#b9b5c0; font-size:.72rem; }
+  .share-status { min-height:1em; color:#fff; font-size:.72rem; text-shadow:0 1px 6px #000; }
   .music-button:focus-visible, .share-button:focus-visible, .volume-control input:focus-visible {
-    outline:2px solid #ffd56a; outline-offset:3px;
+    outline:2px solid #fff; outline-offset:3px;
   }
   .number.tick { animation:number-tick 220ms ease-out; }
   @keyframes number-tick {
-    50% { transform:scale(1.08); text-shadow:0 0 12px #ffd56a, 0 0 34px rgba(255,45,48,.95); }
+    50% { transform:scale(1.08); text-shadow:0 1px 8px #000, 0 0 28px rgba(255,255,255,.95); }
   }
   @media(max-width:520px) {
     .countdown { grid-template-columns:repeat(2,1fr); }
