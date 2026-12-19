@@ -4,12 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080910">
+<meta name="description" content="Acompanhe a contagem regressiva para a Operação Secret Wars em uma página temática com música sincronizada.">
+<link rel="canonical" href="https://luis18092012-maker.github.io/secret-wars-countdown/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Operação Secret Wars — Contagem Regressiva">
+<meta property="og:description" content="Acompanhe a contagem regressiva para o colapso multiversal.">
+<meta property="og:url" content="https://luis18092012-maker.github.io/secret-wars-countdown/">
+<meta property="og:image" content="https://luis18092012-maker.github.io/secret-wars-countdown/background.png">
+<meta property="og:image:width" content="1672">
+<meta property="og:image:height" content="941">
+<meta property="og:image:alt" content="Espaço cósmico em tons vermelhos e dourados">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Operação Secret Wars — Contagem Regressiva">
+<meta name="twitter:description" content="Acompanhe a contagem regressiva para o colapso multiversal.">
+<meta name="twitter:image" content="https://luis18092012-maker.github.io/secret-wars-countdown/background.png">
 <title>Operação Secret Wars — Contagem Regressiva</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   body {
-    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+    padding: max(16px, env(safe-area-inset-top)) 0 max(16px, env(safe-area-inset-bottom));
     overflow-x: hidden; color: #f5f3f7; font-family: Arial, Helvetica, sans-serif;
     background:
       linear-gradient(rgba(5, 4, 10, .38), rgba(5, 4, 10, .62)),
@@ -63,14 +78,22 @@
   .date { color:#a7a3af; font-size:.85rem; letter-spacing:.08em; }
   .footer { margin-top:30px; color:#6f6b78; font-size:.68rem; letter-spacing:.16em; }
   .music-control { display:grid; justify-items:center; gap:9px; margin-top:24px; }
-  .music-button {
+  .music-button, .share-button {
     padding:0 20px; min-height:42px; border:1px solid rgba(255,213,106,.55);
     border-radius:999px; background:rgba(30,13,16,.82); color:#ffd56a;
     font:inherit; font-size:.8rem; font-weight:700; letter-spacing:.08em; cursor:pointer;
   }
-  .music-button:hover { background:rgba(95,22,27,.82); }
-  .music-button:disabled { cursor:wait; opacity:.7; }
+  .music-button:hover, .share-button:hover { background:rgba(95,22,27,.82); }
+  .music-button:disabled, .share-button:disabled { cursor:wait; opacity:.7; }
   .music-status { color:#b9b5c0; font-size:.72rem; letter-spacing:.04em; }
+  .volume-control { display:flex; align-items:center; gap:10px; color:#b9b5c0; font-size:.72rem; }
+  .volume-control input { width:min(180px, 48vw); accent-color:#ffd56a; cursor:pointer; }
+  .volume-value { min-width:34px; text-align:right; font-variant-numeric:tabular-nums; }
+  .share-control { display:grid; justify-items:center; gap:8px; margin-top:16px; }
+  .share-status { min-height:1em; color:#b9b5c0; font-size:.72rem; }
+  .music-button:focus-visible, .share-button:focus-visible, .volume-control input:focus-visible {
+    outline:2px solid #ffd56a; outline-offset:3px;
+  }
   .number.tick { animation:number-tick 220ms ease-out; }
   @keyframes number-tick {
     50% { transform:scale(1.08); text-shadow:0 0 12px #ffd56a, 0 0 34px rgba(255,45,48,.95); }
@@ -79,6 +102,25 @@
     .countdown { grid-template-columns:repeat(2,1fr); }
     .shell { border-radius:18px; }
     .eyebrow { letter-spacing:.2em; }
+    .number { font-size:clamp(1.8rem, 11vw, 3.2rem); }
+    .unit { padding:12px 6px; }
+    .label { font-size:.62rem; letter-spacing:.14em; }
+    .divider { margin:20px auto; }
+    .countdown { margin:24px 0 16px; }
+    .motto { margin-top:22px; }
+  }
+  @media(max-width:360px) {
+    .shell { width:calc(100% - 24px); padding:18px 14px; }
+    .eyebrow { font-size:.65rem; }
+    .subtitle { letter-spacing:.14em; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after {
+      animation-duration:.01ms !important;
+      animation-iteration-count:1 !important;
+      scroll-behavior:auto !important;
+      transition-duration:.01ms !important;
+    }
   }
 </style>
 </head>
@@ -98,7 +140,16 @@
   <div class="date">16 DE DEZEMBRO DE 2027</div>
   <div class="music-control">
     <button class="music-button" id="musicToggle" type="button" aria-pressed="false">Ativar música</button>
+    <label class="volume-control" for="volumeControl">
+      Volume
+      <input id="volumeControl" type="range" min="0" max="1" step="0.01" value="0.65" aria-label="Volume da música">
+      <output class="volume-value" id="volumeValue" for="volumeControl">65%</output>
+    </label>
     <span class="music-status" id="musicStatus" role="status">Tentando iniciar a música automaticamente...</span>
+  </div>
+  <div class="share-control">
+    <button class="share-button" id="shareButton" type="button">Compartilhar</button>
+    <span class="share-status" id="shareStatus" role="status"></span>
   </div>
   <div class="footer">O REENCONTRO ESTÁ CHEGANDO</div>
 </main>
@@ -108,9 +159,14 @@
   const pad = n => String(n).padStart(2, "0");
   const musicButton = document.getElementById("musicToggle");
   const musicStatus = document.getElementById("musicStatus");
+  const volumeControl = document.getElementById("volumeControl");
+  const volumeValue = document.getElementById("volumeValue");
+  const shareButton = document.getElementById("shareButton");
+  const shareStatus = document.getElementById("shareStatus");
   const numberElements = ["days", "hours", "minutes", "seconds"]
     .map(id => document.getElementById(id));
   let audioContext;
+  let gainNode;
   let musicBuffer;
   let musicSource;
   let musicLoading = false;
@@ -161,7 +217,12 @@
       const source = audioContext.createBufferSource();
       source.buffer = musicBuffer;
       source.loop = true;
-      source.connect(audioContext.destination);
+      if (!gainNode) {
+        gainNode = audioContext.createGain();
+        gainNode.connect(audioContext.destination);
+      }
+      gainNode.gain.value = Number(volumeControl.value);
+      source.connect(gainNode);
 
       const delay = 1000 - (Date.now() % 1000);
       source.start(audioContext.currentTime + delay / 1000);
@@ -199,6 +260,39 @@
     if (target <= Date.now() && musicSource) stopMusic("A contagem terminou.");
   }
 
+  async function sharePage() {
+    const shareData = {
+      title: "Operação Secret Wars — Contagem Regressiva",
+      text: "Acompanhe a contagem regressiva para a Operação Secret Wars.",
+      url: "https://luis18092012-maker.github.io/secret-wars-countdown/"
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        shareStatus.textContent = "Link compartilhado.";
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareData.url);
+      shareStatus.textContent = "Link copiado. É só enviar para seus amigos!";
+    } catch (error) {
+      shareStatus.textContent = "Não foi possível copiar. Copie o endereço do site no navegador.";
+    }
+  }
+
+  volumeControl.addEventListener("input", () => {
+    const volume = Number(volumeControl.value);
+    volumeValue.value = `${Math.round(volume * 100)}%`;
+    if (gainNode && audioContext) {
+      gainNode.gain.setTargetAtTime(volume, audioContext.currentTime, 0.02);
+    }
+  });
+  shareButton.addEventListener("click", sharePage);
   musicButton.addEventListener("click", toggleMusic);
   updateCountdown();
   function scheduleCountdownTick() {
