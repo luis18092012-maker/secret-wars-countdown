@@ -90,6 +90,8 @@
   }
   .hour-collision { position:fixed; z-index:4; inset:0; overflow:hidden; visibility:hidden; pointer-events:none; }
   .hour-collision.playing { visibility:visible; }
+  .hour-collision.preview .collision-planet { animation-duration:3.4s; }
+  .hour-collision.preview.playing .collision-flash { animation-delay:1.45s; animation-duration:1.5s; }
   .collision-planet {
     position:absolute; left:var(--impact-x, 50%); top:var(--impact-y, 50%);
     width:clamp(48px, 8vw, 82px); aspect-ratio:1; border-radius:50%; opacity:0;
@@ -246,15 +248,19 @@
   let collisionTimeout;
   let previousHours = null;
 
-  function showHourCollision() {
+  function showHourCollision(preview = false) {
     const hoursRect = numberElements[1].getBoundingClientRect();
     hourCollision.style.setProperty("--impact-x", `${hoursRect.left + hoursRect.width / 2}px`);
     hourCollision.style.setProperty("--impact-y", `${hoursRect.top + hoursRect.height / 2}px`);
     hourCollision.classList.remove("playing");
+    hourCollision.classList.toggle("preview", preview);
     void hourCollision.offsetWidth;
     hourCollision.classList.add("playing");
     clearTimeout(collisionTimeout);
-    collisionTimeout = setTimeout(() => hourCollision.classList.remove("playing"), 1400);
+    collisionTimeout = setTimeout(
+      () => hourCollision.classList.remove("playing", "preview"),
+      preview ? 3600 : 1400
+    );
   }
 
   function stopMusic(message = "Música pausada.") {
@@ -401,6 +407,10 @@
   window.addEventListener("pageshow", scheduleCountdownTick);
   scheduleCountdownTick();
   toggleMusic();
+  if (new URLSearchParams(window.location.search).get("preview") === "collision") {
+    showHourCollision(true);
+    setInterval(() => showHourCollision(true), 4200);
+  }
 </script>
 </body>
 </html>
