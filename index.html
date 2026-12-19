@@ -196,6 +196,7 @@
   let musicSource;
   let musicLoading = false;
   let musicStartTimeout;
+  let countdownTimeout;
 
   function stopMusic(message = "Música pausada.") {
     clearTimeout(musicStartTimeout);
@@ -327,11 +328,16 @@
   musicButton.addEventListener("click", toggleMusic);
   updateCountdown();
   function scheduleCountdownTick() {
-    setTimeout(() => {
-      updateCountdown();
-      scheduleCountdownTick();
-    }, 1000 - (Date.now() % 1000));
+    clearTimeout(countdownTimeout);
+    updateCountdown();
+    if (Date.now() >= target) return;
+    countdownTimeout = setTimeout(scheduleCountdownTick, 1000 - (Date.now() % 1000));
   }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) scheduleCountdownTick();
+  });
+  window.addEventListener("focus", scheduleCountdownTick);
+  window.addEventListener("pageshow", scheduleCountdownTick);
   scheduleCountdownTick();
   toggleMusic();
 </script>
