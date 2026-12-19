@@ -142,7 +142,7 @@
     <div class="unit"><span class="number" id="seconds">00</span><span class="label">SEGUNDOS</span></div>
   </div>
   <div class="motto">UMA EQUIPE. <span>UM DESTINO.</span></div>
-  <div class="date">16 DE DEZEMBRO DE 2027</div>
+  <div class="date">16 DE DEZEMBRO DE 2027<br>00:00 · HORÁRIO DE BRASÍLIA</div>
   <div class="music-control">
     <button class="music-button" id="musicToggle" type="button" aria-pressed="false">Ativar música</button>
     <label class="volume-control" for="volumeControl">
@@ -159,8 +159,8 @@
   <div class="footer">O REENCONTRO ESTÁ CHEGANDO</div>
 </main>
 <script>
-  // Data-alvo local: 16/12/2027 às 00:00.
-  const target = new Date(2027, 11, 16, 0, 0, 0).getTime();
+  // Mesmo instante para todos: 16/12/2027 às 00:00 no horário de Brasília (UTC-3).
+  const target = new Date("2027-12-16T00:00:00-03:00").getTime();
   const pad = n => String(n).padStart(2, "0");
   const musicButton = document.getElementById("musicToggle");
   const musicStatus = document.getElementById("musicStatus");
