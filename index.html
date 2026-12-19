@@ -12,9 +12,8 @@
     margin: 0; min-height: 100vh; display: grid; place-items: center;
     overflow-x: hidden; color: #f5f3f7; font-family: Arial, Helvetica, sans-serif;
     background:
-      radial-gradient(ellipse at 50% 42%, rgba(107, 18, 43, .34), transparent 42%),
-      radial-gradient(ellipse at 12% 15%, rgba(34, 53, 105, .26), transparent 35%),
-      radial-gradient(ellipse at 88% 78%, rgba(114, 30, 24, .24), transparent 36%),
+      linear-gradient(rgba(5, 4, 10, .38), rgba(5, 4, 10, .62)),
+      url("background.png") center / cover fixed no-repeat,
       #080910;
   }
   body::before {
@@ -53,7 +52,11 @@
   .unit { padding:clamp(12px,3vw,22px) 6px; border:1px solid rgba(220,91,107,.28);
           border-radius:14px; background:rgba(255,255,255,.035); }
   .number { display:block; font-variant-numeric:tabular-nums; font-size:clamp(2rem,7vw,4.6rem);
-            font-weight:800; line-height:1.05; color:#fff; text-shadow:0 0 22px rgba(215,57,78,.35); }
+            font-weight:800; line-height:1.05; color:#ffd56a;
+            text-shadow:
+              0 0 8px rgba(255, 188, 70, .95),
+              0 0 18px rgba(255, 82, 55, .75),
+              0 0 38px rgba(220, 20, 42, .58); }
   .label { display:block; margin-top:9px; color:#b9b5c0; letter-spacing:.18em; font-size:.65rem; }
   .motto { margin:28px 0 8px; font-size:clamp(1.05rem,3vw,1.45rem); letter-spacing:.12em; font-weight:800; }
   .motto span { color:#e14b60; }
