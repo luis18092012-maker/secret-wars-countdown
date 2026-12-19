@@ -88,6 +88,46 @@
   @keyframes snow-fall {
     to { transform:translate3d(7vw, 110vh, 0) rotate(360deg); }
   }
+  .hour-collision { position:fixed; z-index:4; inset:0; overflow:hidden; visibility:hidden; pointer-events:none; }
+  .hour-collision.playing { visibility:visible; }
+  .collision-planet {
+    position:absolute; left:var(--impact-x, 50%); top:var(--impact-y, 50%);
+    width:clamp(48px, 8vw, 82px); aspect-ratio:1; border-radius:50%; opacity:0;
+    background:
+      radial-gradient(ellipse at 34% 30%, rgba(255,255,255,.95) 0 3%, transparent 4%),
+      radial-gradient(ellipse at 68% 62%, rgba(55,63,69,.65) 0 7%, transparent 8%),
+      radial-gradient(ellipse at 40% 72%, rgba(255,255,255,.7) 0 5%, transparent 6%),
+      radial-gradient(circle at 34% 30%, #fff 0, #dce1e4 35%, #89949a 70%, #38434a 100%);
+    box-shadow:inset -10px -8px 16px rgba(0,0,0,.4), 0 0 20px rgba(255,255,255,.6);
+  }
+  .collision-planet.left { animation:planet-left-impact 1.2s cubic-bezier(.2,.7,.25,1) both; }
+  .collision-planet.right { animation:planet-right-impact 1.2s cubic-bezier(.2,.7,.25,1) both; }
+  @keyframes planet-left-impact {
+    0% { transform:translate(calc(-50% - 48vw), -50%) scale(.55); opacity:0; }
+    12% { opacity:1; }
+    46% { transform:translate(-50%, -50%) scale(1); opacity:1; }
+    56% { transform:translate(calc(-50% - 8px), -50%) scale(1.08); opacity:1; }
+    100% { transform:translate(calc(-50% - 130px), calc(-50% - 55px)) rotate(-150deg) scale(.18); opacity:0; }
+  }
+  @keyframes planet-right-impact {
+    0% { transform:translate(calc(-50% + 48vw), -50%) scale(.55); opacity:0; }
+    12% { opacity:1; }
+    46% { transform:translate(-50%, -50%) scale(1); opacity:1; }
+    56% { transform:translate(calc(-50% + 8px), -50%) scale(1.08); opacity:1; }
+    100% { transform:translate(calc(-50% + 130px), calc(-50% - 55px)) rotate(150deg) scale(.18); opacity:0; }
+  }
+  .collision-flash {
+    position:absolute; left:var(--impact-x, 50%); top:var(--impact-y, 50%);
+    width:10px; aspect-ratio:1; border-radius:50%; opacity:0; background:#fff;
+    box-shadow:0 0 18px 8px rgba(255,255,255,.9), 0 0 58px 25px rgba(255,255,255,.7);
+    transform:translate(-50%,-50%);
+  }
+  .hour-collision.playing .collision-flash { animation:collision-flash 850ms ease-out 480ms both; }
+  @keyframes collision-flash {
+    0% { opacity:0; transform:translate(-50%,-50%) scale(.2); }
+    18% { opacity:1; transform:translate(-50%,-50%) scale(1.3); }
+    100% { opacity:0; transform:translate(-50%,-50%) scale(8); }
+  }
   .music-control { display:grid; justify-items:center; gap:9px; margin-top:24px; }
   .music-button, .share-button {
     padding:0 20px; min-height:42px; border:1px solid rgba(255,255,255,.78);
@@ -150,6 +190,11 @@
   <span class="snowflake">❄</span><span class="snowflake">❄</span>
   <span class="snowflake">❄</span><span class="snowflake">❄</span>
 </div>
+<div class="hour-collision" id="hourCollision" aria-hidden="true">
+  <span class="collision-planet left"></span>
+  <span class="collision-planet right"></span>
+  <span class="collision-flash"></span>
+</div>
 <main class="shell">
   <div class="eyebrow">MARVEL MULTIVERSE · OPERAÇÃO 2027</div>
   <h1>Secret Wars</h1>
@@ -188,6 +233,7 @@
   const volumeValue = document.getElementById("volumeValue");
   const shareButton = document.getElementById("shareButton");
   const shareStatus = document.getElementById("shareStatus");
+  const hourCollision = document.getElementById("hourCollision");
   const numberElements = ["days", "hours", "minutes", "seconds"]
     .map(id => document.getElementById(id));
   let audioContext;
@@ -197,6 +243,19 @@
   let musicLoading = false;
   let musicStartTimeout;
   let countdownTimeout;
+  let collisionTimeout;
+  let previousHours = null;
+
+  function showHourCollision() {
+    const hoursRect = numberElements[1].getBoundingClientRect();
+    hourCollision.style.setProperty("--impact-x", `${hoursRect.left + hoursRect.width / 2}px`);
+    hourCollision.style.setProperty("--impact-y", `${hoursRect.top + hoursRect.height / 2}px`);
+    hourCollision.classList.remove("playing");
+    void hourCollision.offsetWidth;
+    hourCollision.classList.add("playing");
+    clearTimeout(collisionTimeout);
+    collisionTimeout = setTimeout(() => hourCollision.classList.remove("playing"), 1400);
+  }
 
   function stopMusic(message = "Música pausada.") {
     clearTimeout(musicStartTimeout);
@@ -275,6 +334,8 @@
     const minutes = Math.floor(diff / 60000); diff %= 60000;
     const seconds = Math.floor(diff / 1000);
     const values = [String(days).padStart(3, "0"), pad(hours), pad(minutes), pad(seconds)];
+    if (previousHours !== null && previousHours !== values[1]) showHourCollision();
+    previousHours = values[1];
     numberElements.forEach((element, index) => {
       if (element.textContent !== values[index]) {
         element.textContent = values[index];
